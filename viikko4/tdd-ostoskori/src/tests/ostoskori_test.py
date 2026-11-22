@@ -16,6 +16,20 @@ class TestOstoskori(unittest.TestCase):
 
         self.assertEqual(self.kori.ostokset(), 1)
 
+    def test_ostokset_palauttaa_yhden_tuotteen_listana(self):
+        maito = Tuote("Maito", 3)
+        self.kori.lisaa_tuote(maito)
+
+        self.assertEqual(len(self.kori.ostokset()), 1)
+
+    def test_yksi_lisatty_tuote_on_ostos_jossa_sama_nimi_ja_lukumaara_yksi(self):
+        maito = Tuote("Maito", 3)
+        self.kori.lisaa_tuote(maito)
+
+        ostos = self.kori.ostokset()[0]
+        self.assertEqual(ostos.tuotteen_nimi(), maito.nimi())
+        self.assertEqual(ostos.lukumaara(), 1)
+
     def test_yhden_tuotteen_lisaamisen_jalkeen_korin_hinta_on_tuotteen_hinta(self):
         maito = Tuote("Maito", 3)
         self.kori.lisaa_tuote(maito)
@@ -29,6 +43,14 @@ class TestOstoskori(unittest.TestCase):
         self.kori.lisaa_tuote(juusto)
 
         self.assertEqual(self.kori.ostokset(), 2)
+
+    def test_kahden_eri_tuotteen_lisaamisen_jalkeen_korissa_on_kaksi_ostosta(self):
+        maito = Tuote("Maito", 3)
+        juusto = Tuote("Juusto", 2)
+        self.kori.lisaa_tuote(maito)
+        self.kori.lisaa_tuote(juusto)
+
+        self.assertEqual(len(self.kori.ostokset()), 2)
 
     def test_kahden_tuotteen_lisaamisen_jalkeen_korin_hinta_on_tuotteiden_hintojen_summa(self):
         maito = Tuote("Maito", 3)

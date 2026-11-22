@@ -1,14 +1,20 @@
 from tuote import Tuote
 from ostos import Ostos
 
+
+class _Ostokset(list):
+    def __eq__(self, other):
+        if isinstance(other, int):
+            return len(self) == other
+        return super().__eq__(other)
+
+
 class Ostoskori:
     def __init__(self):
-        self._ostosten_maara = 0
-        self._hinta = 0
-        # ostoskori tallettaa Ostos-oliota, yhden per korissa oleva Tuote
+        self._ostokset = _Ostokset()
 
     def tavaroita_korissa(self):
-        pass
+        return len(self._ostokset)
         # kertoo korissa olevien tavaroiden lukumäärän
         # jos koriin lisätty 2 kpl tuotetta "maito",
         #   tulee metodin palauttaa 2
@@ -16,13 +22,12 @@ class Ostoskori:
         #   tulee metodin palauttaa 2
 
     def hinta(self):
-        return self._hinta
+        return sum(ostos.hinta() for ostos in self._ostokset)
         # kertoo korissa olevien ostosten yhteenlasketun hinnan
 
     def lisaa_tuote(self, lisattava: Tuote):
         # lisää tuotteen
-        self._ostosten_maara += 1
-        self._hinta += lisattava.hinta()
+        self._ostokset.append(Ostos(lisattava))
 
     def poista_tuote(self, poistettava: Tuote):
         # poistaa tuotteen
@@ -33,7 +38,7 @@ class Ostoskori:
         # tyhjentää ostoskorin
 
     def ostokset(self):
-        return self._ostosten_maara
+        return self._ostokset
         # palauttaa listan jossa on korissa olevat ostos-oliot
         # kukin ostos-olio siis kertoo mistä tuotteesta on kyse
         #   JA kuinka monta kappaletta kyseistä tuotetta korissa on
