@@ -5,7 +5,7 @@ from ostos import Ostos
 class _Ostokset(list):
     def __eq__(self, other):
         if isinstance(other, int):
-            return len(self) == other
+            return sum(ostos.lukumaara() for ostos in self) == other
         return super().__eq__(other)
 
 
@@ -27,6 +27,10 @@ class Ostoskori:
 
     def lisaa_tuote(self, lisattava: Tuote):
         # lisää tuotteen
+        for ostos in self._ostokset:
+            if ostos.tuotteen_nimi() == lisattava.nimi():
+                ostos.muuta_lukumaaraa(1)
+                return
         self._ostokset.append(Ostos(lisattava))
 
     def poista_tuote(self, poistettava: Tuote):
