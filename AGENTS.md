@@ -12,6 +12,7 @@
 - `viikko4/maksukortti-mock` and `viikko4/verkkokauppa`: `uv run pytest`; focused tests: `uv run pytest src/tests/kassapaate_test.py` and `uv run pytest src/tests/kauppa_test.py`, respectively.
 - `viikko4/mock-demo`: `uv run pytest`; modules and `index.py` are at project root, and tests are in `tests/` (e.g. `uv run pytest tests/kauppa_test.py`).
 - `viikko4/tdd-ostoskori`: `uv run pytest`; focused test: `uv run pytest`. Code of `ostos.py` and `tuote.py` should not be changed. Tests should not be edited unless explicitly asked. Always implement absolutely minimal code that makes the tests pass.
+- `viikko7/kivi-paperi-sakset`: run the CLI with `uv run python src/index.py` from that exercise directory. The exercise has no tracked tests or test/lint configuration; Python 3.14 is selected by `.python-version`. Existing code must be utilized as much as possible, and game logic is not to be implemented.
 
 ## Login browser tests (`viikko3/login`)
 
