@@ -136,7 +136,7 @@
         const row = document.createElement("div");
         row.className = "round";
         const choices = document.createElement("span");
-        choices.textContent = `${symbols[round.player]} Sinä · ${symbols[round.opponent]} ${pvp ? "Toinen pelaaja" : "Tekoäly"}`;
+        choices.textContent = `${symbols[round.player]} ${names[round.player]} · ${symbols[round.opponent]} ${names[round.opponent]}`;
         const result = document.createElement("b");
         result.textContent = round.result;
         row.append(choices, result);
