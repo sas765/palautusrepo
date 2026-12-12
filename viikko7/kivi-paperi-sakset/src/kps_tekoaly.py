@@ -1,0 +1,14 @@
+from tekoaly import Tekoaly
+from kivipaperisakset import KiviPaperiSakset
+
+
+class KPSTekoaly(KiviPaperiSakset):
+    def __init__(self):
+        super().__init__()
+        self.tekoaly = Tekoaly()
+
+    def _toisen_siirto(self, ensimmaisen_siirto):
+        siirto = self.tekoaly.anna_siirto()
+        print("Tietokone valitsi:", siirto)
+        self.tekoaly.aseta_siirto(ensimmaisen_siirto)
+        return siirto
