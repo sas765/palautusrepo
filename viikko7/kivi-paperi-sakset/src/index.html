@@ -38,7 +38,8 @@
     .emoji { font-size: clamp(1.9rem, 7vw, 2.6rem); }
     .move span:last-child { font-weight: 700; }
     .opponent { margin-top: 15px; padding-top: 18px; border-top: 1px solid #ffffff18; }
-    .opponent[hidden], .game[hidden], .notice[hidden] { display: none; }
+    .opponent[hidden], .game[hidden], .notice[hidden], .game-over[hidden] { display: none; }
+    .game-over { border: 1px solid #9af0cb55; border-radius: 14px; padding: 14px; margin-top: 16px; text-align: center; background: #9af0cb12; color: #9af0cb; font-weight: 800; }
     .notice { margin: 20px 0 0; text-align: center; color: #9af0cb; font-weight: 700; min-height: 1.5em; }
     .history { margin-top: 29px; }
     .history h2 { font-size: 1rem; margin: 0 0 12px; }
@@ -70,7 +71,7 @@
         <button class="primary" id="start">Aloita uusi peli</button>
       </div>
       <section class="game" id="game" hidden aria-live="polite">
-        <div class="game-top"><span id="game-name"></span><span class="badge">Ensimmäisenä voittoon</span></div>
+        <div class="game-top"><span id="game-name"></span><span class="badge">Ensimmäisenä viiteen voittoon</span></div>
         <div class="score" aria-label="Pelitilanne">
           <div><strong id="player-score">0</strong><span>Sinä</span></div>
           <div class="dash">:</div>
@@ -83,6 +84,7 @@
           <button class="move" data-move="p" aria-label="Valitse paperi"><span class="emoji" aria-hidden="true">✋</span><span>Paperi</span></button>
           <button class="move" data-move="s" aria-label="Valitse sakset"><span class="emoji" aria-hidden="true">✌️</span><span>Sakset</span></button>
         </div>
+        <p class="game-over" id="game-over" role="status" hidden></p>
         <div class="opponent" id="opponent-moves" hidden>
           <label for="opponent-move">Toisen pelaajan siirto</label>
           <select id="opponent-move"><option value="k">✊ Kivi</option><option value="p">✋ Paperi</option><option value="s">✌️ Sakset</option></select>
@@ -123,6 +125,14 @@
       document.querySelector("#opponent-score").textContent = state.opponent_score;
       document.querySelector("#draws").textContent = `Tasapelit: ${state.draws}`;
       document.querySelector("#opponent-moves").hidden = !pvp;
+      document.querySelectorAll("#player-moves button, #opponent-move").forEach((control) => {
+        control.disabled = Boolean(state.winner);
+      });
+      const gameOver = document.querySelector("#game-over");
+      gameOver.hidden = !state.winner;
+      gameOver.textContent = state.winner
+        ? `${state.winner} ${state.winner === "Sinä" ? "voitit" : "voitti"} pelin viidellä voitolla! Aloita uusi peli pelataksesi uudelleen.`
+        : "";
       document.querySelector("#prompt").textContent = pvp ? "Valitse siirto ja sovi toinen siirto." : "Minkä valitset?";
       const rounds = document.querySelector("#rounds");
       rounds.replaceChildren();

@@ -42,3 +42,19 @@ Starting A New Game Resets The Score
     Get Text    id=player-score    ==    0
     Get Text    id=opponent-score    ==    0
     Get Text    id=draws    ==    Tasapelit: 0
+
+Game Ends When A Player Wins Five Rounds
+    Start Game    pvp
+    Select Options By    id=opponent-move    value    p
+    Click    css=[data-move="s"]
+    Select Options By    id=opponent-move    value    p
+    Click    css=[data-move="s"]
+    Select Options By    id=opponent-move    value    p
+    Click    css=[data-move="s"]
+    Select Options By    id=opponent-move    value    p
+    Click    css=[data-move="s"]
+    Select Options By    id=opponent-move    value    p
+    Click    css=[data-move="s"]
+    Get Text    id=player-score    ==    5
+    Get Text    id=game-over    contains    Sinä voitit pelin viidellä voitolla!
+    Get Property    css=[data-move="s"]    disabled    ==    ${TRUE}

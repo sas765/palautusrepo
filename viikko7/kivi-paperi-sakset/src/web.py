@@ -8,6 +8,7 @@ from io import StringIO
 from pathlib import Path
 from uuid import uuid4
 
+from kivipaperisakset import KiviPaperiSakset
 from kps_parempi_tekoaly import KPSParempiTekoaly
 from kps_pelaaja_vs_pelaaja import KPSPelaajaVsPelaaja
 from kps_tekoaly import KPSTekoaly
@@ -91,6 +92,8 @@ class WebKasittelija(BaseHTTPRequestHandler):
         peli = self.server.pelit.get(self._istunto())
         if not peli:
             raise ValueError("Aloita uusi peli ennen siirtoa.")
+        if self._voittaja(peli["referee"]):
+            raise ValueError("Peli on jo päättynyt. Aloita uusi peli jatkaaksesi.")
         if siirto not in SIIRROT:
             raise ValueError("Valitse kivi, paperi tai sakset.")
 
@@ -109,6 +112,9 @@ class WebKasittelija(BaseHTTPRequestHandler):
             "opponent": tietokoneen_siirto,
             "result": self._kierroksen_tulos(siirto, tietokoneen_siirto),
         })
+        voittaja = self._voittaja(peli["referee"])
+        if voittaja:
+            peli["winner"] = voittaja
         return self._tila()
 
     def _tila(self):
@@ -124,8 +130,17 @@ class WebKasittelija(BaseHTTPRequestHandler):
             "player_score": tuomari.ekan_pisteet,
             "opponent_score": tuomari.tokan_pisteet,
             "draws": tuomari.tasapelit,
+            "winner": peli.get("winner"),
             "history": peli["history"][:8],
         }
+
+    @staticmethod
+    def _voittaja(tuomari):
+        if tuomari.ekan_pisteet >= KiviPaperiSakset.VOITTOON_TARVITTAVAT_PISTEET:
+            return "Sinä"
+        if tuomari.tokan_pisteet >= KiviPaperiSakset.VOITTOON_TARVITTAVAT_PISTEET:
+            return "Vastustaja"
+        return None
 
     @staticmethod
     def _kierroksen_tulos(eka, toka):
