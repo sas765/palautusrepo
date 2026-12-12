@@ -14,16 +14,25 @@ Muilla valinnoilla lopetetaan""")
 
         vastaus = input()
 
-        peli = luo_peli(vastaus)
-
-        if not peli:
+        if vastaus not in ("a", "b", "c"):
             break
 
-        print(
-            "Peli loppuu kun pelaaja antaa virheellisen siirron eli jonkun muun kuin k, p tai s"
-        )
-        
+        voittoraja = kysy_voittoraja()
+        peli = luo_peli(vastaus, voittoraja)
+
+        print(f"Peli päättyy, kun toinen pelaajista saavuttaa {voittoraja} voittoa ja johtaa ainakin kahdella pisteellä.")
         peli.pelaa()
+
+
+def kysy_voittoraja():
+    while True:
+        try:
+            voittoraja = int(input("Kuinka monella voitolla peli päättyy? "))
+            if voittoraja >= 3:
+                return voittoraja
+        except ValueError:
+            pass
+        print("Anna kokonaisluku, joka on vähintään 3.")
 
 
 def main():

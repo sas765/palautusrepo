@@ -2,8 +2,8 @@ from tekoaly_parannettu import TekoalyParannettu
 from kivipaperisakset import KiviPaperiSakset
 
 class KPSParempiTekoaly(KiviPaperiSakset):
-    def __init__(self):
-        super().__init__()
+    def __init__(self, voittoraja=KiviPaperiSakset.VOITTOON_TARVITTAVAT_PISTEET):
+        super().__init__(voittoraja)
         self.tekoaly = TekoalyParannettu(10)
     
     def _toisen_siirto(self, ensimmaisen_siirto):

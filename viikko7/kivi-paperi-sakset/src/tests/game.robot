@@ -56,5 +56,16 @@ Game Ends When A Player Wins Five Rounds
     Select Options By    id=opponent-move    value    p
     Click    css=[data-move="s"]
     Get Text    id=player-score    ==    5
-    Get Text    id=game-over    contains    Sinä voitit pelin viidellä voitolla!
+    Get Text    id=game-over    contains    Sinä voitit pelin 5 voitolla!
+    Get Property    css=[data-move="s"]    disabled    ==    ${TRUE}
+
+Player Can Choose The Winning Score
+    Start Game    pvp    2
+    Get Text    id=target-badge    ==    Ensimmäisenä 2 voittoon
+    Select Options By    id=opponent-move    value    p
+    Click    css=[data-move="s"]
+    Select Options By    id=opponent-move    value    p
+    Click    css=[data-move="s"]
+    Get Text    id=player-score    ==    2
+    Get Text    id=game-over    contains    Sinä voitit pelin 2 voitolla!
     Get Property    css=[data-move="s"]    disabled    ==    ${TRUE}

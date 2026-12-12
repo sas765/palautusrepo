@@ -48,7 +48,7 @@ class WebKasittelija(BaseHTTPRequestHandler):
         try:
             data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
             if self.path == "/api/start":
-                tila = self._aloita(data.get("mode"))
+                tila = self._aloita(data.get("mode"), data.get("target", KiviPaperiSakset.VOITTOON_TARVITTAVAT_PISTEET))
             elif self.path == "/api/move":
                 tila = self._pelaa(data.get("move"), data.get("opponent_move"))
             else:
@@ -74,15 +74,18 @@ class WebKasittelija(BaseHTTPRequestHandler):
         self.uusi_evaste = self.istunto
         return self.istunto
 
-    def _aloita(self, pelimuoto):
+    def _aloita(self, pelimuoto, voittoraja):
         if pelimuoto not in PELIT:
             raise ValueError("Valitse jokin pelimuodoista.")
+        if type(voittoraja) is not int or voittoraja < 1:
+            raise ValueError("Voittorajan pitää olla positiivinen kokonaisluku.")
 
         peliluokka, nimi = PELIT[pelimuoto]
         self.server.pelit[self._istunto()] = {
             "mode": pelimuoto,
             "name": nimi,
-            "game": peliluokka(),
+            "game": peliluokka(voittoraja),
+            "target": voittoraja,
             "referee": Tuomari(),
             "history": [],
         }
@@ -92,7 +95,7 @@ class WebKasittelija(BaseHTTPRequestHandler):
         peli = self.server.pelit.get(self._istunto())
         if not peli:
             raise ValueError("Aloita uusi peli ennen siirtoa.")
-        if self._voittaja(peli["referee"]):
+        if self._voittaja(peli["referee"], peli["target"]):
             raise ValueError("Peli on jo päättynyt. Aloita uusi peli jatkaaksesi.")
         if siirto not in SIIRROT:
             raise ValueError("Valitse kivi, paperi tai sakset.")
@@ -112,7 +115,7 @@ class WebKasittelija(BaseHTTPRequestHandler):
             "opponent": tietokoneen_siirto,
             "result": self._kierroksen_tulos(siirto, tietokoneen_siirto),
         })
-        voittaja = self._voittaja(peli["referee"])
+        voittaja = self._voittaja(peli["referee"], peli["target"])
         if voittaja:
             peli["winner"] = voittaja
         return self._tila()
@@ -130,15 +133,16 @@ class WebKasittelija(BaseHTTPRequestHandler):
             "player_score": tuomari.ekan_pisteet,
             "opponent_score": tuomari.tokan_pisteet,
             "draws": tuomari.tasapelit,
+            "target": peli["target"],
             "winner": peli.get("winner"),
             "history": peli["history"][:8],
         }
 
     @staticmethod
-    def _voittaja(tuomari):
-        if tuomari.ekan_pisteet >= KiviPaperiSakset.VOITTOON_TARVITTAVAT_PISTEET:
+    def _voittaja(tuomari, voittoraja):
+        if tuomari.ekan_pisteet >= voittoraja:
             return "Sinä"
-        if tuomari.tokan_pisteet >= KiviPaperiSakset.VOITTOON_TARVITTAVAT_PISTEET:
+        if tuomari.tokan_pisteet >= voittoraja:
             return "Vastustaja"
         return None
 

@@ -3,8 +3,8 @@ from kivipaperisakset import KiviPaperiSakset
 
 
 class KPSTekoaly(KiviPaperiSakset):
-    def __init__(self):
-        super().__init__()
+    def __init__(self, voittoraja=KiviPaperiSakset.VOITTOON_TARVITTAVAT_PISTEET):
+        super().__init__(voittoraja)
         self.tekoaly = Tekoaly()
 
     def _toisen_siirto(self, ensimmaisen_siirto):

@@ -4,6 +4,9 @@ from tuomari import Tuomari
 class KiviPaperiSakset:
     VOITTOON_TARVITTAVAT_PISTEET = 5
 
+    def __init__(self, voittoraja=VOITTOON_TARVITTAVAT_PISTEET):
+        self.voittoraja = voittoraja
+
     def pelaa(self):
         tuomari = Tuomari()
 
@@ -15,11 +18,12 @@ class KiviPaperiSakset:
         while (
             self._onko_ok_siirto(ekan_siirto)
             and self._onko_ok_siirto(tokan_siirto)
-            and self._peli_jatkuu(tuomari)
+            and not tuomari.tarkista_voittaja()
         ):
             tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
             print(tuomari)
-            if not self._peli_jatkuu(tuomari):
+            voittaja = tuomari.tarkista_voittaja()
+            if voittaja:
                 break
             ekan_siirto = self._ensimmaisen_siirto()
             if not self._onko_ok_siirto(ekan_siirto):
@@ -28,16 +32,8 @@ class KiviPaperiSakset:
 
         print("Kiitos!")
         print(tuomari)
-        if tuomari.ekan_pisteet == self.VOITTOON_TARVITTAVAT_PISTEET:
-            print("Ensimmäinen pelaaja voitti pelin!")
-        elif tuomari.tokan_pisteet == self.VOITTOON_TARVITTAVAT_PISTEET:
-            print("Toinen pelaaja voitti pelin!")
-
-    def _peli_jatkuu(self, tuomari):
-        return (
-            tuomari.ekan_pisteet < self.VOITTOON_TARVITTAVAT_PISTEET
-            and tuomari.tokan_pisteet < self.VOITTOON_TARVITTAVAT_PISTEET
-        )
+        if voittaja:
+            self._tulosta_voittaja(voittaja)
 
     def _ensimmaisen_siirto(self):
         return input("Ensimmäisen pelaajan siirto: ")
@@ -48,3 +44,8 @@ class KiviPaperiSakset:
 
     def _onko_ok_siirto(self, siirto):
         return siirto == "k" or siirto == "p" or siirto == "s"
+    
+    def _tulosta_voittaja(self, voittaja):
+        tulos = {"eka": "Ensimmäinen pelaaja voitti!",
+                 "toka": "Toinen pelaaja voitti!"}
+        return tulos[voittaja]

@@ -68,10 +68,14 @@
             <option value="pvp">Toinen pelaaja</option>
           </select>
         </div>
+        <div class="field">
+          <label for="target">Voittoja pelin päättymiseen</label>
+          <input id="target" type="number" min="1" step="1" value="5" required>
+        </div>
         <button class="primary" id="start">Aloita uusi peli</button>
       </div>
       <section class="game" id="game" hidden aria-live="polite">
-        <div class="game-top"><span id="game-name"></span><span class="badge">Ensimmäisenä viiteen voittoon</span></div>
+        <div class="game-top"><span id="game-name"></span><span class="badge" id="target-badge"></span></div>
         <div class="score" aria-label="Pelitilanne">
           <div><strong id="player-score">0</strong><span>Sinä</span></div>
           <div class="dash">:</div>
@@ -120,6 +124,7 @@
       if (!state.started) return;
       const pvp = state.mode === "pvp";
       document.querySelector("#game-name").textContent = state.name;
+      document.querySelector("#target-badge").textContent = `Ensimmäisenä ${state.target} voittoon`;
       document.querySelector("#opponent-name").textContent = pvp ? "Toinen pelaaja" : "Tekoäly";
       document.querySelector("#player-score").textContent = state.player_score;
       document.querySelector("#opponent-score").textContent = state.opponent_score;
@@ -131,7 +136,7 @@
       const gameOver = document.querySelector("#game-over");
       gameOver.hidden = !state.winner;
       gameOver.textContent = state.winner
-        ? `${state.winner} ${state.winner === "Sinä" ? "voitit" : "voitti"} pelin viidellä voitolla! Aloita uusi peli pelataksesi uudelleen.`
+        ? `${state.winner} ${state.winner === "Sinä" ? "voitit" : "voitti"} pelin ${state.target} voitolla! Aloita uusi peli pelataksesi uudelleen.`
         : "";
       document.querySelector("#prompt").textContent = pvp ? "Valitse siirto ja sovi toinen siirto." : "Minkä valitset?";
       const rounds = document.querySelector("#rounds");
@@ -157,7 +162,10 @@
     async function startGame() {
       try {
         notice.hidden = true;
-        render(await request("/api/start", { mode: document.querySelector("#mode").value }));
+        render(await request("/api/start", {
+          mode: document.querySelector("#mode").value,
+          target: Number(document.querySelector("#target").value),
+        }));
       } catch (error) { showError(error); }
     }
 

@@ -23,6 +23,8 @@ Open Game Page
 
 Start Game
     [Arguments]    ${mode}
+    ...    ${target}=5
     Select Options By    id=mode    value    ${mode}
+    Fill Text    id=target    ${target}
     Click    id=start
     Wait For Elements State    id=player-score    visible
