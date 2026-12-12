@@ -1,10 +1,8 @@
 """Web-käyttöliittymä kivi-paperi-sakset-pelille."""
 
 import json
-from contextlib import redirect_stdout
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from io import StringIO
 from pathlib import Path
 from uuid import uuid4
 
@@ -105,8 +103,7 @@ class WebKasittelija(BaseHTTPRequestHandler):
                 raise ValueError("Valitse myös toisen pelaajan siirto.")
             tietokoneen_siirto = vastustajan_siirto
         else:
-            with redirect_stdout(StringIO()):
-                tietokoneen_siirto = peli["game"]._toisen_siirto(siirto)
+            tietokoneen_siirto = peli["game"].toisen_siirto(siirto)
 
         peli["referee"].kirjaa_siirto(siirto, tietokoneen_siirto)
 
