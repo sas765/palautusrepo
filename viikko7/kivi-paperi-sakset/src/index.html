@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101521">
+  <title>Kivi · Paperi · Sakset</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #101521; color: #f5f6fa; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; background: radial-gradient(ellipse at 50% -15%, #323d66 0, #171e31 38%, #101521 76%); }
+    button, select { font: inherit; }
+    .shell { width: min(100% - 32px, 760px); margin: auto; padding: 42px 0 64px; }
+    header { text-align: center; margin-bottom: 32px; }
+    .eyebrow { color: #a8b2d3; font-size: .75rem; letter-spacing: .22em; text-transform: uppercase; font-weight: 750; }
+    h1 { font-size: clamp(2.1rem, 7vw, 4rem); letter-spacing: -.055em; line-height: 1; margin: 12px 0; }
+    header p { color: #aeb6c9; margin: 0; }
+    .panel { border: 1px solid #ffffff18; border-radius: 24px; padding: clamp(20px, 5vw, 36px); background: #1b2232e8; box-shadow: 0 24px 80px #0004; }
+    .setup { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+    .field { flex: 1 1 260px; }
+    label { display: block; color: #c2c9d9; font-size: .86rem; font-weight: 650; margin-bottom: 8px; }
+    select { width: 100%; border: 1px solid #39445b; border-radius: 12px; color: #f5f6fa; background: #131a28; padding: 13px 14px; }
+    .primary { border: 0; border-radius: 12px; background: #9af0cb; color: #101d1b; font-weight: 800; padding: 14px 21px; cursor: pointer; transition: transform .15s, filter .15s; }
+    button:hover { filter: brightness(1.08); transform: translateY(-2px); }
+    button:focus-visible, select:focus-visible { outline: 3px solid #9af0cb; outline-offset: 3px; }
+    .game { margin-top: 24px; }
+    .game-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #b5bed0; font-size: .9rem; }
+    .badge { padding: 7px 11px; border: 1px solid #ffffff20; border-radius: 999px; color: #d9e2f8; font-size: .78rem; }
+    .score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; text-align: center; margin: 25px 0 28px; }
+    .score strong { display: block; font-size: clamp(2.8rem, 12vw, 4.6rem); letter-spacing: -.06em; line-height: 1; }
+    .score span { display: block; color: #aeb6c9; margin-top: 9px; font-size: .9rem; }
+    .dash { color: #65708a; font-size: 2rem; }
+    .draws { text-align: center; color: #aeb6c9; font-size: .87rem; margin-top: -14px; margin-bottom: 28px; }
+    .prompt { text-align: center; margin: 0 0 15px; color: #e2e7f1; font-weight: 700; }
+    .moves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .move { display: grid; justify-items: center; gap: 9px; border: 1px solid #ffffff20; border-radius: 17px; color: #f5f6fa; background: #242d41; padding: 17px 8px; cursor: pointer; transition: transform .15s, border-color .15s, background .15s; }
+    .move:hover { border-color: #9af0cb; background: #2a3a45; }
+    .emoji { font-size: clamp(1.9rem, 7vw, 2.6rem); }
+    .move span:last-child { font-weight: 700; }
+    .opponent { margin-top: 15px; padding-top: 18px; border-top: 1px solid #ffffff18; }
+    .opponent[hidden], .game[hidden], .notice[hidden] { display: none; }
+    .notice { margin: 20px 0 0; text-align: center; color: #9af0cb; font-weight: 700; min-height: 1.5em; }
+    .history { margin-top: 29px; }
+    .history h2 { font-size: 1rem; margin: 0 0 12px; }
+    .rounds { display: grid; gap: 8px; }
+    .round { display: flex; justify-content: space-between; gap: 12px; padding: 11px 13px; border-radius: 11px; background: #1118278c; color: #c4ccdc; font-size: .86rem; }
+    .round b { color: #f4f6fa; }
+    .empty { color: #7f8aa3; text-align: center; padding: 12px; font-size: .88rem; }
+    footer { text-align: center; color: #7f8aa3; margin-top: 22px; font-size: .8rem; }
+    @media (max-width: 500px) { .shell { padding-top: 28px; } .setup .primary { width: 100%; } .panel { border-radius: 19px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="eyebrow">Klassikko · kierros kerrallaan</div>
+      <h1>Kivi, paperi,<br>sakset.</h1>
+      <p>Valitse pelimuoto ja tee ensimmäinen siirtosi.</p>
+    </header>
+    <section class="panel" aria-label="Peli">
+      <div class="setup">
+        <div class="field">
+          <label for="mode">Valitse vastustaja</label>
+          <select id="mode">
+            <option value="ai">Tekoäly</option>
+            <option value="smart-ai">Parannettu tekoäly</option>
+            <option value="pvp">Toinen pelaaja</option>
+          </select>
+        </div>
+        <button class="primary" id="start">Aloita uusi peli</button>
+      </div>
+      <section class="game" id="game" hidden aria-live="polite">
+        <div class="game-top"><span id="game-name"></span><span class="badge">Ensimmäisenä voittoon</span></div>
+        <div class="score" aria-label="Pelitilanne">
+          <div><strong id="player-score">0</strong><span>Sinä</span></div>
+          <div class="dash">:</div>
+          <div><strong id="opponent-score">0</strong><span id="opponent-name">Tekoäly</span></div>
+        </div>
+        <div class="draws" id="draws">Tasapelit: 0</div>
+        <p class="prompt" id="prompt">Minkä valitset?</p>
+        <div class="moves" id="player-moves">
+          <button class="move" data-move="k" aria-label="Valitse kivi"><span class="emoji" aria-hidden="true">✊</span><span>Kivi</span></button>
+          <button class="move" data-move="p" aria-label="Valitse paperi"><span class="emoji" aria-hidden="true">✋</span><span>Paperi</span></button>
+          <button class="move" data-move="s" aria-label="Valitse sakset"><span class="emoji" aria-hidden="true">✌️</span><span>Sakset</span></button>
+        </div>
+        <div class="opponent" id="opponent-moves" hidden>
+          <label for="opponent-move">Toisen pelaajan siirto</label>
+          <select id="opponent-move"><option value="k">✊ Kivi</option><option value="p">✋ Paperi</option><option value="s">✌️ Sakset</option></select>
+        </div>
+        <p class="notice" id="notice" role="status" hidden></p>
+        <section class="history" aria-label="Kierroshistoria">
+          <h2>Viimeisimmät kierrokset</h2>
+          <div class="rounds" id="rounds"><div class="empty">Pelaa ensimmäinen kierros.</div></div>
+        </section>
+      </section>
+    </section>
+    <footer>Kivi voittaa sakset · Sakset voittaa paperin · Paperi voittaa kiven</footer>
+  </main>
+  <script>
+    const names = { k: "Kivi", p: "Paperi", s: "Sakset" };
+    const symbols = { k: "✊", p: "✋", s: "✌️" };
+    const game = document.querySelector("#game");
+    const notice = document.querySelector("#notice");
+
+    async function request(path, data) {
+      const response = await fetch(path, {
+        method: data ? "POST" : "GET",
+        headers: data ? { "Content-Type": "application/json" } : {},
+        body: data ? JSON.stringify(data) : undefined,
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Pyyntö epäonnistui.");
+      return result;
+    }
+
+    function render(state) {
+      game.hidden = !state.started;
+      if (!state.started) return;
+      const pvp = state.mode === "pvp";
+      document.querySelector("#game-name").textContent = state.name;
+      document.querySelector("#opponent-name").textContent = pvp ? "Toinen pelaaja" : "Tekoäly";
+      document.querySelector("#player-score").textContent = state.player_score;
+      document.querySelector("#opponent-score").textContent = state.opponent_score;
+      document.querySelector("#draws").textContent = `Tasapelit: ${state.draws}`;
+      document.querySelector("#opponent-moves").hidden = !pvp;
+      document.querySelector("#prompt").textContent = pvp ? "Valitse siirto ja sovi toinen siirto." : "Minkä valitset?";
+      const rounds = document.querySelector("#rounds");
+      rounds.replaceChildren();
+      if (!state.history.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "Pelaa ensimmäinen kierros.";
+        rounds.append(empty);
+      }
+      state.history.forEach((round) => {
+        const row = document.createElement("div");
+        row.className = "round";
+        const choices = document.createElement("span");
+        choices.textContent = `${symbols[round.player]} Sinä · ${symbols[round.opponent]} ${pvp ? "Toinen pelaaja" : "Tekoäly"}`;
+        const result = document.createElement("b");
+        result.textContent = round.result;
+        row.append(choices, result);
+        rounds.append(row);
+      });
+    }
+
+    async function startGame() {
+      try {
+        notice.hidden = true;
+        render(await request("/api/start", { mode: document.querySelector("#mode").value }));
+      } catch (error) { showError(error); }
+    }
+
+    async function play(move) {
+      try {
+        const mode = document.querySelector("#mode").value;
+        const data = { move };
+        if (mode === "pvp") data.opponent_move = document.querySelector("#opponent-move").value;
+        const state = await request("/api/move", data);
+        const round = state.history[0];
+        notice.textContent = `${symbols[round.player]} ${names[round.player]} vastaan ${symbols[round.opponent]} ${names[round.opponent]} — ${round.result}`;
+        notice.hidden = false;
+        render(state);
+        notice.hidden = false;
+      } catch (error) { showError(error); }
+    }
+
+    function showError(error) {
+      notice.textContent = error.message;
+      notice.hidden = false;
+    }
+
+    document.querySelector("#start").addEventListener("click", startGame);
+    document.querySelectorAll("[data-move]").forEach((button) => button.addEventListener("click", () => play(button.dataset.move)));
+    request("/api/state").then(render).catch(showError);
+  </script>
+</body>
+</html>
