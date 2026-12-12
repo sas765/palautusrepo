@@ -1,1 +1,2 @@
 tämä on haara
+ ja tämä on stash
