@@ -50,3 +50,16 @@ class WebServerLibrary:
             self.process.terminate()
             self.process.wait(timeout=5)
         self.process = None
+
+    def run_cli_game(self, *inputs):
+        """Run a scripted command-line game and return its output."""
+        result = subprocess.run(
+            [sys.executable, "src/index.py", "--cli"],
+            input="\n".join(inputs) + "\n",
+            cwd=self.project_dir,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=10,
+        )
+        return result.stdout

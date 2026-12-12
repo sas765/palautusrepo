@@ -28,3 +28,8 @@ Start Game
     Fill Text    id=target    ${target}
     Click    id=start
     Wait For Elements State    id=player-score    visible
+
+Play Round
+    [Arguments]    ${player_move}    ${opponent_move}
+    Select Options By    id=opponent-move    value    ${opponent_move}
+    Click    css=[data-move="${player_move}"]

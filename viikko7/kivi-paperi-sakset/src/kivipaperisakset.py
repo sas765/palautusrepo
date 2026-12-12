@@ -9,6 +9,7 @@ class KiviPaperiSakset:
 
     def pelaa(self):
         tuomari = Tuomari()
+        voittaja = None
 
         ekan_siirto = self._ensimmaisen_siirto()
         if not self._onko_ok_siirto(ekan_siirto):
@@ -18,11 +19,11 @@ class KiviPaperiSakset:
         while (
             self._onko_ok_siirto(ekan_siirto)
             and self._onko_ok_siirto(tokan_siirto)
-            and not tuomari.tarkista_voittaja()
+            and not tuomari.tarkista_voittaja(self.voittoraja)
         ):
             tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
             print(tuomari)
-            voittaja = tuomari.tarkista_voittaja()
+            voittaja = tuomari.tarkista_voittaja(self.voittoraja)
             if voittaja:
                 break
             ekan_siirto = self._ensimmaisen_siirto()
@@ -33,7 +34,7 @@ class KiviPaperiSakset:
         print("Kiitos!")
         print(tuomari)
         if voittaja:
-            self._tulosta_voittaja(voittaja)
+            print(self._tulosta_voittaja(voittaja))
 
     def _ensimmaisen_siirto(self):
         return input("Ensimmäisen pelaajan siirto: ")

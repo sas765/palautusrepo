@@ -77,8 +77,8 @@ class WebKasittelija(BaseHTTPRequestHandler):
     def _aloita(self, pelimuoto, voittoraja):
         if pelimuoto not in PELIT:
             raise ValueError("Valitse jokin pelimuodoista.")
-        if type(voittoraja) is not int or voittoraja < 1:
-            raise ValueError("Voittorajan pitää olla positiivinen kokonaisluku.")
+        if type(voittoraja) is not int or voittoraja < 3:
+            raise ValueError("Voittorajan pitää olla vähintään 3 kokonaisvoittoa.")
 
         peliluokka, nimi = PELIT[pelimuoto]
         self.server.pelit[self._istunto()] = {
@@ -140,11 +140,8 @@ class WebKasittelija(BaseHTTPRequestHandler):
 
     @staticmethod
     def _voittaja(tuomari, voittoraja):
-        if tuomari.ekan_pisteet >= voittoraja:
-            return "Sinä"
-        if tuomari.tokan_pisteet >= voittoraja:
-            return "Vastustaja"
-        return None
+        voittajat = {"eka": "Sinä", "toka": "Vastustaja"}
+        return voittajat.get(tuomari.tarkista_voittaja(voittoraja))
 
     @staticmethod
     def _kierroksen_tulos(eka, toka):

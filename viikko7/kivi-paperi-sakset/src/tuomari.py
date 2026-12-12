@@ -35,9 +35,9 @@ class Tuomari:
 
         return False
 
-    def tarkista_voittaja(self):
-        if self.ekan_pisteet >= self.tokan_pisteet + 2:
+    def tarkista_voittaja(self, voittoraja):
+        if self.ekan_pisteet >= voittoraja and self.ekan_pisteet >= self.tokan_pisteet + 2:
             return "eka"
-        if self.tokan_pisteet >= self.ekan_pisteet + 2:
+        if self.tokan_pisteet >= voittoraja and self.tokan_pisteet >= self.ekan_pisteet + 2:
             return "toka"
         return None
